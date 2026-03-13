@@ -469,6 +469,7 @@ EventScript_UseRockClimb::
 	msgbox Text_MonUsedRockClimb, MSGBOX_DEFAULT
 	closemessage
 	dofieldeffect FLDEFF_USE_ROCK_CLIMB
+	specialvar VAR_RESULT, TryUpdateFeildmovesTrainig
 	waitstate
 	goto EventScript_EndRockClimb
 	end

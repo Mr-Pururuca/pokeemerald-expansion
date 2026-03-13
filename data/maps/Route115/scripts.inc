@@ -4,6 +4,10 @@ Route115_MapScripts::
 	map_script MAP_SCRIPT_ON_FRAME_TABLE, Route115_OnFrame
 	.byte 0
 
+Route115_OnFrame:
+	map_script_2 VAR_ROUTE115_STATE, 1, Route115_EventScript_EndTraning
+	.2byte 0
+	
 Route115_OnLoad:
 	call_if_eq VAR_ABNORMAL_WEATHER_LOCATION, ABNORMAL_WEATHER_ROUTE_115_WEST, AbnormalWeather_EventScript_PlaceTilesRoute115West
 	call_if_eq VAR_ABNORMAL_WEATHER_LOCATION, ABNORMAL_WEATHER_ROUTE_115_EAST, AbnormalWeather_EventScript_PlaceTilesRoute115East
@@ -13,31 +17,8 @@ Route115_OnTransition:
 	call_if_eq VAR_SHOULD_END_ABNORMAL_WEATHER, 1, AbnormalWeather_EventScript_HideMapNamePopup
 	call_if_eq VAR_ABNORMAL_WEATHER_LOCATION, ABNORMAL_WEATHER_ROUTE_115_WEST, AbnormalWeather_StartGroudonWeather
 	call_if_eq VAR_ABNORMAL_WEATHER_LOCATION, ABNORMAL_WEATHER_ROUTE_115_EAST, AbnormalWeather_StartGroudonWeather
+	
 	end
-
-Route115_OnFrame:
-	map_script_2 VAR_SHOULD_END_ABNORMAL_WEATHER, 1, AbnormalWeather_EventScript_EndEventAndCleanup_1
-	.2byte 0
-
-Route115_Movement_Roxanne:
-	face_down
-	walk_down
-	walk_down
-	walk_down
-	walk_down
-	walk_down
-	walk_right
-	walk_down
-	step_end
-
-Route115__Movement_Player:
-	walk_right
-	delay_16
-	face_left
-	delay_16
-	face_down
-	delay_16
-	step_end
 
 Route115_EventScript_Woman::
 	msgbox Route115_Text_NeverKnowWhenCavePokemonWillAppear, MSGBOX_NPC
@@ -149,17 +130,67 @@ Route115_EventScript_Marlene::
 	msgbox Route115_Text_MarlenePostBattle, MSGBOX_AUTOCLOSE
 	end
 
-Route115_EventScript_RockClimbTreiner::
+Route115_EventScript_Steven::
 	lock
 	faceplayer
-	msgbox Route115_Text_TrainedFieldMovesTutorial, MSGBOX_AUTOCLOSE
+	goto_if_set FLAG_TRAINED_ROCK_CLIMBING, Route115_EventScript_ClimbTrainig
+	msgbox Route115_Text_ClimbingIntro, MSGBOX_AUTOCLOSE
 	setflag FLAG_TRAINED_ROCK_CLIMBING
+	checkpartycanlearnfieldmove FIELD_MOVE_ROCK_CLIMB
+	goto_if_eq VAR_RESULT, PARTY_SIZE, Route115_EventScript_CantClimb
+	msgbox Route115_Text_ClimbingTraining, MSGBOX_AUTOCLOSE
+Route115_EventScript_RockClimbTrainig::
 	applymovement LOCALID_PLAYER, Route115__Movement_Player
-	applymovement LOCALID_ROUTE_115_ROXANNE, Route115_Movement_Roxanne
+	applymovement LOCALID_ROUTE_115_STEVEN, Route115_Movement_Steven
 	waitmovement 0
-	removeobject LOCALID_ROUTE_115_ROXANNE
 	release
 	end
+
+Route115_EventScript_EndTraning::
+	msgbox Route115_Text_ClimbingTrained, MSGBOX_AUTOCLOSE
+	setvar VAR_ROUTE115_STATE 2
+	applymovement LOCALID_ROUTE_115_STEVEN, Route115_Movement_StevenLeave
+	waitmovement 0
+	removeobject LOCALID_ROUTE_115_STEVEN
+	release
+	end
+
+Route115_EventScript_CantClimb::
+	msgbox Route115_Text_CantClimb, MSGBOX_DEFAULT
+	release
+	end
+
+Route115_EventScript_ClimbTrainig::
+	msgbox Route115_Text_TryClimbing, MSGBOX_DEFAULT
+	release
+	end
+
+Route115_Movement_Steven:
+	walk_down
+	walk_down
+	face_player
+	delay_16
+	delay_16
+	walk_up
+	step_end
+
+Route115_Movement_StevenLeave:
+	walk_down
+	walk_down
+	walk_down
+	walk_down
+	walk_right
+	walk_down
+	step_end
+
+Route115__Movement_Player:
+	walk_right
+	delay_16
+	walk_left
+	walk_up
+	delay_16
+	face_down
+	step_end
 
 Route115_Text_NeverKnowWhenCavePokemonWillAppear:
 	.string "Exploring a cave isn't like walking\n"
@@ -175,6 +206,35 @@ Route115_Text_MeteorFallsSign:
 	.string "METEOR FALLS\n"
 	.string "FALLARBOR TOWN THROUGH HERE$"
 
-Route115_Text_TrainedFieldMovesTutorial:
-	.string "Testando as coisas ainda.$"
+Route115_Text_ClimbingIntro:
+	.string "STEVEN: Hello {PLAYER}{KUN}, It's I STEVEN,\n"
+	.string "funny meeting you here.\p"
+	.string "You know mountains are one of the best\n"
+	.string "places to look for rare stones, it is a\l"
+	.string "hell of climb but with the right pokemon\l"
+	.string "there is nothing to wory about.\p"
+	.string "You se those rocks in the mountain wall,\n"
+	.string "some pokemon can use them to climb it\l"
+	.string "up and down.$"
 
+Route115_Text_ClimbingTraining:
+	.string "STEVEN: You do have the right partner\n"
+	.string "for the job, let me teach you the gist\l"
+	.string "of it.\p"
+	.string "… … … … … …\n"
+	.string "… … … … … …$"
+
+Route115_Text_ClimbingTrained:
+	.string "STEVEN: There you go, quite the veiw\n"
+	.string "from up there don't you say.\p"
+	.string "Nice meeting you {PLAYER}{KUN} until next time.$"
+
+Route115_Text_CantClimb:
+	.string "STEVEN: Looks like none of your pokemon\n"
+	.string "can climb.\p"
+	.string "If you bring me the right pokemon\n"
+	.string "I can teach tou how to do it.$"
+
+Route115_Text_TryClimbing:
+	.string "STEVEN: Now go on and try getting up\n"
+	.string "there, practice is important.$"

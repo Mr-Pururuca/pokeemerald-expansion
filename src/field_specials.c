@@ -4381,3 +4381,16 @@ void SetAbility(void)
     u32 ability = gSpecialVar_Result;
     SetMonData(&gPlayerParty[gSpecialVar_0x8004], MON_DATA_ABILITY_NUM, &ability);
 }
+
+u8 TryUpdateFeildmovesTrainig(void)
+{
+    if (gSaveBlock1Ptr->location.mapGroup == MAP_GROUP(MAP_ROUTE115) 
+        && gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_ROUTE115))
+    {
+        if ((VarGet(VAR_ROUTE115_STATE) == 0)){
+            VarSet(VAR_ROUTE115_STATE, 1);
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
